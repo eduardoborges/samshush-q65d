@@ -250,7 +250,9 @@ class LaunchpadTests(unittest.TestCase):
     def test_previous_widget_rejects_other_shapes(self):
         base = previous_resources()
         for changed in (
-            {k: v for k, v in self.resources.items() if k != "moon.js"},
+            {k: v for k, v in self.resources.items() if k != "ui.js"},
+            # A missing module must not keep its origin.
+            {k: v for k, v in self.resources.items() if k != "sea.js"},
             self.resources | {"config.xml": PREVIOUS_MANIFEST},
             {k: v for k, v in base.items() if k != "water-lilies.jpg"},
             {k: v for k, v in base.items() if k != launchpad.PREVIOUS_CONFIG},
@@ -262,6 +264,21 @@ class LaunchpadTests(unittest.TestCase):
         ):
             with self.subTest(names=sorted(changed)), self.assertRaises(ValueError):
                 self.previous(changed)
+
+    def test_previous_widget_may_use_a_retired_origin(self):
+        # quote.js reached only AwesomeAPI before it added Binance.
+        origins = tuple(o for o in ORIGINS if o != launchpad.BINANCE_ORIGIN)
+        resources = self.resources | {"config.xml": manifest(origins)}
+        identity, files = self.previous(resources)
+        self.assertEqual(files, resources)
+
+    def test_previous_widget_may_predate_a_module(self):
+        resources = {k: v for k, v in self.resources.items() if k != "sea.js"}
+        origins = tuple(o for o in ORIGINS if o != launchpad.MARINE_ORIGIN)
+        resources["config.xml"] = manifest(origins)
+        identity, files = self.previous(resources)
+        self.assertEqual(identity.app, "Gxqk7W2na5.Shortcuts")
+        self.assertEqual(files, resources)
 
     def test_previous_widget_accepts_the_current_shape(self):
         identity, files = self.previous(self.resources)

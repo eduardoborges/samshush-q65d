@@ -38,14 +38,16 @@ MODULE_ORIGINS = {
     "forecast.js": (WEATHER_ORIGIN,),
     "moon.js": (),
 }
-RESOURCES = (
+# Files every launcher build carries, followed by the modules.
+BASE = (
     "config.xml",
     "index.html",
     "styles.css",
     "ui.js",
     "device.js",
     "icon.png",
-) + tuple(MODULE_ORIGINS)
+)
+RESOURCES = BASE + tuple(MODULE_ORIGINS)
 SIGNATURES = ("author-signature.xml", "signature1.xml")
 PRIVILEGES = {
     "http://tizen.org/privilege/application.launch",
@@ -189,7 +191,7 @@ def network_origins(resources, previous=False):
         if name not in resources:
             continue
         options = [set(origins)]
-        if legacy and name in RETIRED_ORIGINS:
+        if previous and name in RETIRED_ORIGINS:
             options.append(set(RETIRED_ORIGINS[name]))
         allowed = [chosen | option for chosen in allowed for option in options]
     return allowed
@@ -314,8 +316,13 @@ def signed_widget_resources(path, source=SOURCE, *, previous=False):
             names = [item.filename for item in members]
             if expected is not None:
                 resources = tuple(expected)
-            elif set(names) == set(RESOURCES + SIGNATURES):
-                resources = RESOURCES
+            elif set(names) - set(MODULE_ORIGINS) == set(BASE + SIGNATURES):
+                # An older release may lack modules added since, so any module may be
+                # missing. network_origins still requires the manifest's origins to
+                # match the modules it has.
+                resources = BASE + tuple(
+                    name for name in MODULE_ORIGINS if name in names
+                )
             else:
                 modules = tuple(
                     name for name in PREVIOUS_MODULE_ORIGINS if name in names
