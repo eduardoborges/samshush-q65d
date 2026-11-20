@@ -95,8 +95,24 @@ function createUI(shelf = ["youtube", "stremio", "spotify"], inputIds = ["tv"]) 
   const key = name => listeners.keydown({ key: name, preventDefault() {} });
   const selected = () => body.descendants().filter(node => node.classes.has("selected")).map(node => node.dataset.id);
   const restTimers = () => [...timers.values()].filter(timer => timer.callback.name === "rest");
-  return { ui: window.LauncherUI, window, document, body, ids, actions, listeners, key, selected, restTimers };
+  const clockTimers = () => [...timers.values()].filter(timer => timer.callback.name === "updateClock");
+  return { ui: window.LauncherUI, window, document, body, ids, actions, listeners, key, selected, restTimers, clockTimers };
 }
+
+test("the clock waits for the next minute and stops while an app is in front", () => {
+  const h = createUI();
+  const [timer] = h.clockTimers();
+  assert.equal(h.clockTimers().length, 1);
+  assert.ok(timer.delay > 0 && timer.delay <= 60000);
+  timer.callback();
+  assert.equal(h.clockTimers().length, 1);
+  h.document.hidden = true;
+  h.listeners.visibilitychange();
+  assert.equal(h.clockTimers().length, 0);
+  h.document.hidden = false;
+  h.listeners.visibilitychange();
+  assert.equal(h.clockTimers().length, 1);
+});
 
 const settle = () => new Promise(resolve => setImmediate(resolve));
 const plain = value => JSON.parse(JSON.stringify(value));

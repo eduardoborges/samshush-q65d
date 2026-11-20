@@ -30,6 +30,7 @@
   // After ten minutes without a key press the gradient fades to black to save power.
   var restDelay = 10 * 60 * 1000;
   var restTimer = null;
+  var clockTimer = null;
 
   function collect() {
     rows = Array.prototype.slice.call(document.querySelectorAll(".tiles")).map(function (shelf) {
@@ -139,9 +140,11 @@
     else perform("activate", action);
   }
 
-  // Runs every second but touches the page only when the minute changes.
+  // Runs at the start of each minute and stops while an app is in front.
   function updateClock() {
     var now = new Date();
+    window.clearTimeout(clockTimer);
+    clockTimer = window.setTimeout(updateClock, 60000 - now.getTime() % 60000);
     var time = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
     var weekday = weekdays[now.getDay()];
     var day = weekday.charAt(0).toUpperCase() + weekday.slice(1) + ", " +
@@ -221,6 +224,7 @@
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) {
       window.clearTimeout(restTimer);
+      window.clearTimeout(clockTimer);
       return;
     }
     wake();
@@ -230,7 +234,6 @@
 
   api.setAdapter(adapter);
   updateClock();
-  window.setInterval(updateClock, 1000);
   wake();
   collect();
   if (!selectId("youtube", true)) select(0, 0, true);
