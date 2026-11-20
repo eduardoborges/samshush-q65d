@@ -29,6 +29,9 @@ WEATHER_ORIGIN = "https://api.open-meteo.com"
 QUOTE_ORIGIN = "https://economia.awesomeapi.com.br"
 BINANCE_ORIGIN = "https://api.binance.com"
 MARINE_ORIGIN = "https://marine-api.open-meteo.com"
+# The TV's address comes from DHCP, so stremio.js can't name it here and needs the
+# wildcard. The CSP in index.html still limits where the page connects.
+STREMIO_ORIGIN = "*"
 NEWS_ORIGIN = "https://falkor-cda.bastian.globo.com"
 NEWS_IMAGE_ORIGIN = "https://s2-g1.glbimg.com"
 # The only origins each module may reach. moon.js makes no network requests.
@@ -37,6 +40,7 @@ MODULE_ORIGINS = {
     "sea.js": (MARINE_ORIGIN,),
     "forecast.js": (WEATHER_ORIGIN,),
     "moon.js": (),
+    "stremio.js": (STREMIO_ORIGIN,),
 }
 # Files every launcher build carries, followed by the modules.
 BASE = (

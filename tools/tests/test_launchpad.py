@@ -52,6 +52,7 @@ ORIGINS = (
     launchpad.QUOTE_ORIGIN,
     launchpad.BINANCE_ORIGIN,
     launchpad.MARINE_ORIGIN,
+    launchpad.STREMIO_ORIGIN,
 )
 MANIFEST = manifest(ORIGINS)
 PREVIOUS_PRIVILEGES = (

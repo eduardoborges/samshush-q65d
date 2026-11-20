@@ -45,6 +45,26 @@ the gradient fades to black and the cards stay on a black screen. The key that
 brings it back does nothing else, and the countdown stops while an app is in
 front. That fade was checked only in the preview.
 
+### Stremio torrent profile
+
+Stremio's streaming server on this TV keeps its settings in `/tmp/stremio-server`,
+so a reboot resets it to the Default torrent profile (55 connections, 2.5 MB/s
+soft limit). The TV version of the app has no setting for it. `stremio.js` posts
+the Fast profile (200 connections, 4 MB/s soft limit, 37.5 MB/s hard limit) to the
+server when Home opens and each time it comes back to the front.
+
+The TV blocks other apps from `127.0.0.1:11470` and `127.0.0.1:12470`, the ports
+Stremio uses, so the module asks `tizen.systeminfo` for the TV's own address
+(cable first, then Wi-Fi) and posts to port 11470 there. That address comes from
+DHCP, so the manifest allows every origin (`<access origin="*">`) and the page's
+CSP limits connections instead: `connect-src` lists the four data APIs and
+`http://*:11470`.
+
+The server starts only when Stremio first opens after a boot, so the
+first session after a reboot runs on the Default profile until you go back to
+Home. A profile change applies to the next torrent that starts, not to one
+already playing.
+
 ### Network access
 
 The widget may reach only these origins, one set per module:
@@ -55,6 +75,7 @@ The widget may reach only these origins, one set per module:
 | `sea.js` | `marine-api.open-meteo.com` |
 | `forecast.js` | `api.open-meteo.com` |
 | `moon.js` | none |
+| `stremio.js` | Any host on port 11470 over http, for the TV's own address. The manifest declares `*` for it. |
 
 The packager rejects any other file or origin.
 
