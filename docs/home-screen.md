@@ -9,16 +9,16 @@ separate from the privacy controls and the startup hook.
 | --- | --- |
 | Apps | YouTube (`9Ur5IzDKqV.TizenYouTube`), Stremio (`IkWsFHtOY9.Stremio`), Prime Video (`org.tizen.primevideo`), Samsung TV Plus (`HEPsqFNie0.tvplusstandalone`, a web app hidden from the app list) and Spotify (`rJeHak5zRg.Spotify`). |
 | Entradas | Live antenna TV (the source of type `TV`), HDMI 2 and HDMI 1. Settings is a small round button in the bottom right corner. |
-| Clock and markets | Date, 24-hour clock, and the dollar, USDT, euro and bitcoin in reais, refreshed every ten minutes while the screen is visible. |
+| Clock and markets | Date, 24-hour clock, and the dollar, USDC, euro and bitcoin in reais, refreshed every ten minutes while the screen is visible. |
 | Sea card | Wave height (two decimals, as Open-Meteo Marine reports it) and period, water temperature and a tide chart for Fortaleza. A wind column shows wind, gusts and the UV peak over the next 18 hours. |
 | Forecast panel | Current temperature, feels-like and humidity, plus today's and tomorrow's high, low, sky and rain chance. |
 | Moon card | Phase, lit fraction and the date of the next new or full moon. |
 | Poço da Draga score | Rates the current tide from 5 (0.6 m or less) to 1 (above 2.1 m), takes a point off when waves reach 1.5 m, and names the next low tide when the score is under 4. |
 
-The dollar, euro and bitcoin come from one AwesomeAPI request. USDT comes from
-Binance's public USDT/BRL ticker, because AwesomeAPI has no Tether and its
-`USDT-BRL` returns the tourist dollar. Both requests always revalidate, since
-AwesomeAPI lets caches serve a quote up to three days old.
+The dollar, euro and bitcoin come from one AwesomeAPI request. USDC comes from
+Binance's public USDC/BRL ticker, because AwesomeAPI has no USDC. Both requests
+always revalidate, since AwesomeAPI lets caches serve a quote up to three days
+old.
 
 The moon is lit on the left while it waxes, as seen south of the equator. The TV
 computes the phase from the main terms of Meeus's algorithm, which matched

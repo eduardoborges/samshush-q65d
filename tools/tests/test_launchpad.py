@@ -50,7 +50,7 @@ def manifest(origins, privileges=("application.launch", "tv.window", "internet")
 ORIGINS = (
     launchpad.WEATHER_ORIGIN,
     launchpad.QUOTE_ORIGIN,
-    launchpad.TETHER_ORIGIN,
+    launchpad.BINANCE_ORIGIN,
     launchpad.MARINE_ORIGIN,
 )
 MANIFEST = manifest(ORIGINS)
@@ -234,7 +234,7 @@ class LaunchpadTests(unittest.TestCase):
                 origins=(
                     launchpad.WEATHER_ORIGIN,
                     launchpad.QUOTE_ORIGIN,
-                    launchpad.TETHER_ORIGIN,
+                    launchpad.BINANCE_ORIGIN,
                     "https://g1.globo.com",
                 ),
             ),
@@ -1000,7 +1000,7 @@ class LaunchpadDeviceTests(unittest.TestCase):
             origins=(
                 launchpad.WEATHER_ORIGIN,
                 launchpad.QUOTE_ORIGIN,
-                launchpad.TETHER_ORIGIN,
+                launchpad.BINANCE_ORIGIN,
                 "https://g1.globo.com",
             ),
         )

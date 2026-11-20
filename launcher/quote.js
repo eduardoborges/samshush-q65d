@@ -1,21 +1,21 @@
 /* Dollar, euro and bitcoin in reais from AwesomeAPI: https://docs.awesomeapi.com.br/api-de-moedas
-   AwesomeAPI has no Tether (its USDT-BRL is the tourist dollar), so USDT comes from Binance's
-   public 24-hour ticker: https://developers.binance.com/docs/binance-spot-api-docs/rest-api */
+   AwesomeAPI has no USDC, so USDC comes from Binance's public 24-hour ticker:
+   https://developers.binance.com/docs/binance-spot-api-docs/rest-api */
 (function () {
   "use strict";
 
   var url = "https://economia.awesomeapi.com.br/json/last/USD-BRL,EUR-BRL,BTC-BRL";
-  var tetherURL = "https://api.binance.com/api/v3/ticker/24hr?symbol=USDTBRL";
+  var usdcURL = "https://api.binance.com/api/v3/ticker/24hr?symbol=USDCBRL";
   var refreshDelay = 10 * 60 * 1000;
   var requestTimeout = 15 * 1000;
   // The market closes on weekends and holidays, so a Friday quote is still the latest one on Monday.
   var maxAge = 4 * 24 * 60 * 60 * 1000;
   // Each pair with its label, its plausible price range and how many decimals the price shows, in
-  // list order. USDT sits under the dollar so the two are easy to compare.
-  var tether = { key: "USDTBRL", name: "USDT", low: 0, high: 100, decimals: 2 };
+  // list order. USDC sits under the dollar so the two are easy to compare.
+  var usdc = { key: "USDCBRL", name: "USDC", low: 0, high: 100, decimals: 2 };
   var pairs = [
     { key: "USDBRL", code: "USD", name: "Dólar", low: 0, high: 100, decimals: 2 },
-    tether,
+    usdc,
     { key: "EURBRL", code: "EUR", name: "Euro", low: 0, high: 100, decimals: 2 },
     { key: "BTCBRL", code: "BTC", name: "Bitcoin", low: 1000, high: 100000000, decimals: 0 }
   ];
@@ -45,9 +45,9 @@
     return quotes.length ? quotes : null;
   }
 
-  function parseTether(value) {
-    if (!value || value.symbol !== tether.key) return null;
-    var quote = reading(tether, Number(value.lastPrice), Number(value.priceChangePercent), value.closeTime);
+  function parseUSDC(value) {
+    if (!value || value.symbol !== usdc.key) return null;
+    var quote = reading(usdc, Number(value.lastPrice), Number(value.priceChangePercent), value.closeTime);
     return quote ? [quote] : null;
   }
 
@@ -139,7 +139,7 @@
     // Keep the last good quote of each pair when a request fails; render hides it once it is too old.
     return Promise.all([
       request(url).then(parse).catch(nothing),
-      request(tetherURL).then(parseTether).catch(nothing)
+      request(usdcURL).then(parseUSDC).catch(nothing)
     ]).then(function (results) {
       results.forEach(function (quotes) {
         (quotes || []).forEach(function (quote) { lastQuotes[quote.pair.key] = quote; });
@@ -163,7 +163,7 @@
     document.removeEventListener("visibilitychange", visibilityChanged);
   }
 
-  window.LauncherQuote = { parse: parse, parseTether: parseTether, format: format, refresh: refresh, stop: stop };
+  window.LauncherQuote = { parse: parse, parseUSDC: parseUSDC, format: format, refresh: refresh, stop: stop };
   if (!container || !list || typeof window.fetch !== "function" ||
       typeof window.AbortController !== "function") return;
   document.addEventListener("visibilitychange", visibilityChanged);

@@ -27,13 +27,13 @@ TIZEN_NS = "{http://tizen.org/ns/widgets}"
 DS_NS = "{http://www.w3.org/2000/09/xmldsig#}"
 WEATHER_ORIGIN = "https://api.open-meteo.com"
 QUOTE_ORIGIN = "https://economia.awesomeapi.com.br"
-TETHER_ORIGIN = "https://api.binance.com"
+BINANCE_ORIGIN = "https://api.binance.com"
 MARINE_ORIGIN = "https://marine-api.open-meteo.com"
 NEWS_ORIGIN = "https://falkor-cda.bastian.globo.com"
 NEWS_IMAGE_ORIGIN = "https://s2-g1.glbimg.com"
 # The only origins each module may reach. moon.js makes no network requests.
 MODULE_ORIGINS = {
-    "quote.js": (QUOTE_ORIGIN, TETHER_ORIGIN),
+    "quote.js": (QUOTE_ORIGIN, BINANCE_ORIGIN),
     "sea.js": (MARINE_ORIGIN,),
     "forecast.js": (WEATHER_ORIGIN,),
     "moon.js": (),

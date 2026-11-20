@@ -26,7 +26,7 @@ function payload(overrides = {}) {
 
 function ticker(overrides = {}) {
   return Object.assign({
-    symbol: "USDTBRL",
+    symbol: "USDCBRL",
     lastPrice: "5.56210000",
     priceChangePercent: "0.619",
     closeTime: new Date(2026, 10, 11, 9, 29).getTime()
@@ -42,7 +42,7 @@ function element(id) {
 }
 
 // Answers for each API, in request order.
-function createQuote(awesome, tether = [ticker()]) {
+function createQuote(awesome, usdc = [ticker()]) {
   const elements = { market: element("market"), "market-list": element("market-list") };
   const timers = new Map();
   let timerID = 0;
@@ -57,7 +57,7 @@ function createQuote(awesome, tether = [ticker()]) {
   const window = {
     fetch(url, options) {
       requests.push({ url, options });
-      const next = (url.startsWith("https://api.binance.com/") ? tether : awesome).shift();
+      const next = (url.startsWith("https://api.binance.com/") ? usdc : awesome).shift();
       if (next instanceof Error) return Promise.reject(next);
       return Promise.resolve({ ok: true, json: () => Promise.resolve(next) });
     },
@@ -78,12 +78,12 @@ function createQuote(awesome, tether = [ticker()]) {
 const settle = () => new Promise(resolve => setImmediate(resolve));
 const rows = h => h.elements["market-list"].children.map(row => row.children.map(cell => cell.textContent));
 
-test("lists the dollar, USDT, the euro and bitcoin in reais with change and time", async () => {
+test("lists the dollar, USDC, the euro and bitcoin in reais with change and time", async () => {
   const h = createQuote([payload()]);
   await settle();
   assert.deepEqual(h.requests.map(request => request.url), [
     "https://economia.awesomeapi.com.br/json/last/USD-BRL,EUR-BRL,BTC-BRL",
-    "https://api.binance.com/api/v3/ticker/24hr?symbol=USDTBRL"
+    "https://api.binance.com/api/v3/ticker/24hr?symbol=USDCBRL"
   ]);
   for (const request of h.requests) {
     assert.equal(request.options.credentials, "omit");
@@ -92,7 +92,7 @@ test("lists the dollar, USDT, the euro and bitcoin in reais with change and time
   assert.equal(h.elements.market.hidden, false);
   assert.deepEqual(rows(h), [
     ["Dólar", "R$ 5,58", "+1,35%", "10/11 19:05"],
-    ["USDT", "R$ 5,56", "+0,62%", "09:29"],
+    ["USDC", "R$ 5,56", "+0,62%", "09:29"],
     ["Euro", "R$ 6,23", "−0,03%", "09:11"],
     ["Bitcoin", "R$ 410.824", "0,00%", "09:28"]
   ]);
@@ -103,17 +103,17 @@ test("lists the dollar, USDT, the euro and bitcoin in reais with change and time
 });
 
 test("either source can fail without hiding the other", async () => {
-  const noTether = createQuote([payload()], [new Error("offline")]);
+  const noUSDC = createQuote([payload()], [new Error("offline")]);
   await settle();
-  assert.deepEqual(rows(noTether).map(row => row[0]), ["Dólar", "Euro", "Bitcoin"]);
-  const onlyTether = createQuote([new Error("offline")]);
+  assert.deepEqual(rows(noUSDC).map(row => row[0]), ["Dólar", "Euro", "Bitcoin"]);
+  const onlyUSDC = createQuote([new Error("offline")]);
   await settle();
-  assert.deepEqual(rows(onlyTether).map(row => row[0]), ["USDT"]);
+  assert.deepEqual(rows(onlyUSDC).map(row => row[0]), ["USDC"]);
 });
 
 test("rejects a ticker for another pair or with implausible numbers", () => {
   const { quote } = createQuote([new Error("offline")], [new Error("offline")]);
-  assert.equal(quote.parseTether(ticker()).length, 1);
+  assert.equal(quote.parseUSDC(ticker()).length, 1);
   for (const broken of [
     null,
     ticker({ symbol: "BTCBRL" }),
@@ -124,7 +124,7 @@ test("rejects a ticker for another pair or with implausible numbers", () => {
     ticker({ closeTime: "soon" }),
     ticker({ closeTime: 1.5 })
   ]) {
-    assert.equal(quote.parseTether(broken), null);
+    assert.equal(quote.parseUSDC(broken), null);
   }
 });
 
@@ -159,7 +159,7 @@ test("keeps the last quotes when a refresh fails and drops each one after four d
   assert.equal(expiry.delay, new Date(2026, 10, 10, 19, 5).getTime() + 4 * DAY - NOW);
   h.clock.now = new Date(2026, 10, 10, 19, 5).getTime() + 4 * DAY + 1;
   expiry.callback();
-  assert.deepEqual(rows(h).map(row => row[0]), ["USDT", "Euro", "Bitcoin"]);
+  assert.deepEqual(rows(h).map(row => row[0]), ["USDC", "Euro", "Bitcoin"]);
 
   const old = new Date(NOW - 5 * DAY);
   const stale = createQuote([payload({
