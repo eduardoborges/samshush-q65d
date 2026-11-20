@@ -60,7 +60,7 @@ function tile(document, id, label) {
   return node;
 }
 
-function createUI(shelf = ["youtube", "stremio", "spotify"]) {
+function createUI(shelf = ["youtube", "stremio", "spotify"], inputIds = ["tv"]) {
   const listeners = {};
   const document = {
     hidden: false,
@@ -73,7 +73,7 @@ function createUI(shelf = ["youtube", "stremio", "spotify"]) {
   for (const id of ["selection-title", "action-error", "clock", "date"]) ids[id] = new Node(document);
   const names = { youtube: "YouTube", stremio: "Stremio", spotify: "Spotify" };
   const apps = new Node(document, ["tiles"]).append(...shelf.map(id => tile(document, id, names[id] || id)));
-  const inputs = new Node(document, ["tiles"]).append(tile(document, "tv", "TV ao vivo"));
+  const inputs = new Node(document, ["tiles"]).append(...inputIds.map(id => tile(document, id, id === "tv" ? "TV ao vivo" : id)));
   body.append(apps, inputs);
   document.body = body;
   document.getElementById = id => ids[id] || null;
@@ -95,7 +95,7 @@ function createUI(shelf = ["youtube", "stremio", "spotify"]) {
   const key = name => listeners.keydown({ key: name, preventDefault() {} });
   const selected = () => body.descendants().filter(node => node.classes.has("selected")).map(node => node.dataset.id);
   const restTimers = () => [...timers.values()].filter(timer => timer.callback.name === "rest");
-  return { ui: window.LauncherUI, document, body, ids, actions, listeners, key, selected, restTimers };
+  return { ui: window.LauncherUI, window, document, body, ids, actions, listeners, key, selected, restTimers };
 }
 
 const settle = () => new Promise(resolve => setImmediate(resolve));
@@ -129,6 +129,29 @@ test("every app and input tile in the page has an action", () => {
     assert.equal(action.id, id);
     assert.equal(typeof action.type, "string", id);
   }
+});
+
+test("the Stremio button applies the Fast profile and shows the outcome", async () => {
+  const h = createUI(undefined, ["tv", "stremio-profile", "settings"]);
+  const outcomes = [
+    () => Promise.resolve("Stremio no perfil Rápido."),
+    () => Promise.reject(new Error("O Stremio não respondeu."))
+  ];
+  h.window.LauncherStremio = { apply() { return outcomes.shift()(); } };
+  h.key("ArrowDown");
+  h.key("ArrowRight");
+  assert.deepEqual(h.selected(), ["stremio-profile"]);
+  h.key("Enter");
+  await settle();
+  assert.deepEqual(h.actions, []);
+  assert.equal(h.ids["action-error"].hidden, false);
+  assert.equal(h.ids["action-error"].textContent, "Stremio no perfil Rápido.");
+  h.key("Enter");
+  await settle();
+  assert.equal(h.ids["action-error"].textContent, "O Stremio não respondeu.");
+  h.key("ArrowRight");
+  assert.deepEqual(h.selected(), ["settings"]);
+  assert.equal(h.ids["action-error"].hidden, true);
 });
 
 test("after ten minutes without a key the backdrop rests, and the next key only wakes it", async () => {

@@ -8,7 +8,7 @@ separate from the privacy controls and the startup hook.
 | Part | Contents |
 | --- | --- |
 | Apps | YouTube (`9Ur5IzDKqV.TizenYouTube`), Stremio (`IkWsFHtOY9.Stremio`), Prime Video (`org.tizen.primevideo`), Samsung TV Plus (`HEPsqFNie0.tvplusstandalone`, a web app hidden from the app list) and Spotify (`rJeHak5zRg.Spotify`). |
-| Entradas | Live antenna TV (the source of type `TV`), HDMI 2 and HDMI 1. Settings is a small round button in the bottom right corner. |
+| Entradas | Live antenna TV (the source of type `TV`), HDMI 2 and HDMI 1. The bottom right corner has two small round buttons: a lightning bolt that puts Stremio on the Fast torrent profile, and Settings. |
 | Clock and markets | Date, 24-hour clock, and the dollar, USDC, euro and bitcoin in reais, refreshed every ten minutes while the screen is visible. |
 | Sea card | Wave height (two decimals, as Open-Meteo Marine reports it) and period, water temperature and a tide chart for Fortaleza. A wind column shows wind, gusts and the UV peak over the next 18 hours. |
 | Forecast panel | Current temperature, feels-like and humidity, plus today's and tomorrow's high, low, sky and rain chance. |
@@ -51,7 +51,8 @@ Stremio's streaming server on this TV keeps its settings in `/tmp/stremio-server
 so a reboot resets it to the Default torrent profile (55 connections, 2.5 MB/s
 soft limit). The TV version of the app has no setting for it. `stremio.js` posts
 the Fast profile (200 connections, 4 MB/s soft limit, 37.5 MB/s hard limit) to the
-server when Home opens and each time it comes back to the front.
+server when Home opens and each time it comes back to the front. The lightning
+button next to Settings does the same on demand and shows whether it worked.
 
 The TV blocks other apps from `127.0.0.1:11470` and `127.0.0.1:12470`, the ports
 Stremio uses, so the module asks `tizen.systeminfo` for the TV's own address

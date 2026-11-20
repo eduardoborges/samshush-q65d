@@ -8,6 +8,7 @@
     "tvplus": { id: "tvplus", type: "app" },
     "spotify": { id: "spotify", type: "app" },
     "settings": { id: "settings", type: "settings" },
+    "stremio-profile": { id: "stremio-profile", type: "stremio-profile" },
     "tv": { id: "tv", type: "source" },
     "hdmi-2": { id: "hdmi-2", type: "source", port: 2 },
     "hdmi-1": { id: "hdmi-1", type: "source", port: 1 }
@@ -48,9 +49,13 @@
     return rows[current.row].tiles[current.column];
   }
 
-  function reportError(reason) {
-    error.textContent = reason && reason.message ? reason.message : "Esta ação não está disponível.";
+  function showNotice(text) {
+    error.textContent = text;
     error.hidden = false;
+  }
+
+  function reportError(reason) {
+    showNotice(reason && reason.message ? reason.message : "Esta ação não está disponível.");
   }
 
   function notify(name, value) {
@@ -100,10 +105,11 @@
     return place ? select(place.row, place.column, focus) : false;
   }
 
-  function perform(method, action) {
+  function perform(method, action, target) {
+    target = target || adapter;
     if (busy) return;
     error.hidden = true;
-    if (!adapter || typeof adapter[method] !== "function") {
+    if (!target || typeof target[method] !== "function") {
       reportError(new Error("Sem conexão com a TV."));
       return;
     }
@@ -112,8 +118,9 @@
     tile.classList.add("pending");
     tile.setAttribute("aria-busy", "true");
     Promise.resolve().then(function () {
-      return adapter[method](action);
+      return target[method](action);
     }).then(function (result) {
+      if (typeof result === "string") showNotice(result);
       notify("onAction", { action: action, method: method, result: result, error: null });
     }, function (reason) {
       reportError(reason);
@@ -126,7 +133,10 @@
   }
 
   function activate() {
-    perform("activate", actionFor(selectedTile()));
+    var action = actionFor(selectedTile());
+    // The Stremio button goes to Stremio's server, not to the TV adapter.
+    if (action.type === "stremio-profile") perform("apply", action, window.LauncherStremio);
+    else perform("activate", action);
   }
 
   // Runs every second but touches the page only when the minute changes.
