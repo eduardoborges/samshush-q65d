@@ -18,7 +18,8 @@
   var sources = {
     "tv": { type: "TV", name: "TV ao vivo" },
     "hdmi-2": { type: "HDMI", number: 2, name: "HDMI 2" },
-    "hdmi-1": { type: "HDMI", number: 1, name: "HDMI 1" }
+    "hdmi-1": { type: "HDMI", number: 1, name: "HDMI 1" },
+    "hdmi-3": { type: "HDMI", number: 3, name: "HDMI 3" }
   };
 
   function failure(error, message) {

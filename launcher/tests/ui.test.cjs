@@ -137,7 +137,7 @@ test("app tiles still map to their fixed actions", async () => {
 
 test("every app and input tile in the page has an action", () => {
   const ids = [...page.matchAll(/class="tile[^"]*" data-id="([^"]+)"/g)].map(match => match[1]);
-  assert.ok(ids.includes("primevideo") && ids.includes("hdmi-1"));
+  assert.ok(ids.includes("primevideo") && ids.includes("hdmi-1") && ids.includes("hdmi-3"));
   const h = createUI(ids);
   for (const id of ids) {
     assert.ok(h.ui.select(id), id);

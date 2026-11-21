@@ -129,7 +129,7 @@ test("unknown, inherited and unlisted actions are refused without native calls",
     { id: "netflix", type: "app" },
     { id: "apple-tv", type: "source", port: 1 },
     { id: "hdmi-2", type: "source", port: 1 },
-    { id: "hdmi-3", type: "source", port: 3 },
+    { id: "hdmi-4", type: "source", port: 4 },
     { id: "art-mode", type: "art" }
   ]) {
     const result = h.device.activate(action);
@@ -157,7 +157,7 @@ test("outside the TV the controls report that they are unavailable", async () =>
 });
 
 test("inputs pass the TV's own HDMI descriptor, confirm it and open the viewer", async t => {
-  for (const [id, port, list] of [["hdmi-2", 2, "connected"], ["hdmi-1", 1, "disconnected"]]) {
+  for (const [id, port, list] of [["hdmi-2", 2, "connected"], ["hdmi-1", 1, "disconnected"], ["hdmi-3", 3, "disconnected"]]) {
     await t.test(id, async () => {
       const h = createDevice();
       h.select({ type: "HDMI", number: port });

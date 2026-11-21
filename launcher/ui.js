@@ -11,7 +11,8 @@
     "stremio-profile": { id: "stremio-profile", type: "stremio-profile" },
     "tv": { id: "tv", type: "source" },
     "hdmi-2": { id: "hdmi-2", type: "source", port: 2 },
-    "hdmi-1": { id: "hdmi-1", type: "source", port: 1 }
+    "hdmi-1": { id: "hdmi-1", type: "source", port: 1 },
+    "hdmi-3": { id: "hdmi-3", type: "source", port: 3 }
   };
   // One row per shelf; Up and Down move between shelves and return to the column used last.
   var rows = [];
